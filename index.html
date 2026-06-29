@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>玖零二代目 — 整合營運中心（示範）</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#fff6ec; --card:#ffffff;
+  --orange:#f97316; --orange-d:#ea580c;
+  --teal:#0d9488; --purple:#7c3aed; --pink:#ec4899; --yellow:#f59e0b; --blue:#2f7fd1;
+  --ink:#3a2c24; --muted:#a18d80; --line:#f0e7dd;
+  --green:#16a34a; --red:#ef4444;
+  --shadow:0 4px 14px rgba(180,120,60,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Microsoft JhengHei','Segoe UI',sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.55}
+a{color:inherit;text-decoration:none}
+code{background:#fff3e6;color:var(--orange-d);padding:1px 6px;border-radius:6px;font-size:.82em}
+
+.app{display:flex;min-height:100vh}
+/* sidebar — playful */
+.side{width:238px;background:linear-gradient(165deg,#6d28d9,#7c3aed 45%,#9333ea);color:#ede9fe;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column}
+.brand{padding:22px 18px 16px}
+.brand .logo{font-size:1.25rem;font-weight:800;color:#fff;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+.brand .logo .blk{background:#facc15;color:#6d28d9;border-radius:10px;padding:2px 9px;font-size:1rem}
+.brand .sub{font-size:.72rem;color:#d6c8f7;margin-top:6px}
+.nav{padding:6px 0 14px;flex:1}
+.nav .group{font-size:.66rem;color:#c4b1f0;padding:14px 18px 5px;letter-spacing:1.5px}
+.nav a{display:flex;align-items:center;gap:11px;padding:9px 16px;margin:1px 10px;border-radius:11px;font-size:.87rem;color:#ede9fe;cursor:pointer}
+.nav a .ico{width:22px;text-align:center;font-size:1.05rem}
+.nav a .pct{margin-left:auto;font-size:.64rem;color:#e9ddff;background:rgba(255,255,255,.16);padding:1px 7px;border-radius:9px}
+.nav a:hover{background:rgba(255,255,255,.12)}
+.nav a.active{background:#fff;color:#7c3aed;font-weight:700}
+.nav a.active .pct{background:#f3e8ff;color:#7c3aed}
+.side .foot{padding:12px 18px;font-size:.66rem;color:#c4b1f0}
+
+.main{flex:1;min-width:0}
+.topbar{background:var(--card);border-bottom:1px solid var(--line);padding:13px 26px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:20}
+.topbar h1{font-size:1.08rem;font-weight:800;color:var(--purple)}
+.topbar .crumb{font-size:.74rem;color:var(--muted)}
+.topbar .spacer{flex:1}
+.pill{font-size:.72rem;padding:4px 11px;border-radius:20px;background:#fff3e6;color:var(--orange-d);font-weight:700}
+.pill.live{background:#e7f8ef;color:var(--green)}
+.who{display:flex;align-items:center;gap:8px;font-size:.8rem}
+.who .av{width:31px;height:31px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--pink));color:#fff;display:flex;align-items:center;justify-content:center;font-size:.74rem;font-weight:700}
+.content{padding:24px 26px 70px;max-width:1180px}
+
+.section{display:none;animation:fade .25s ease}
+.section.show{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.lead{color:var(--muted);font-size:.86rem;margin:-2px 0 18px}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(192px,1fr));gap:15px;margin-bottom:22px}
+.card{background:var(--card);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow);border-top:4px solid var(--orange);position:relative;overflow:hidden}
+.card:nth-child(2){border-top-color:var(--teal)} .card:nth-child(3){border-top-color:var(--purple)}
+.card:nth-child(4){border-top-color:var(--pink)} .card:nth-child(5){border-top-color:var(--blue)}
+.card .label{font-size:.74rem;color:var(--muted);margin-bottom:6px}
+.card .value{font-size:1.55rem;font-weight:800;color:var(--ink);letter-spacing:.3px}
+.card .value small{font-size:.78rem;color:var(--muted);font-weight:500}
+.card .sub{font-size:.74rem;margin-top:5px}
+.up{color:var(--green)} .down{color:var(--red)}
+
+.panel{background:var(--card);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow);margin-bottom:20px}
+.panel h2{font-size:.96rem;color:var(--purple);margin-bottom:14px;padding-left:12px;border-left:4px solid var(--orange);border-radius:2px;display:flex;align-items:center;gap:8px}
+.panel h2 .tag{margin-left:auto;font-size:.66rem;font-weight:600;color:var(--muted);background:#fdf2e6;padding:2px 9px;border-radius:9px}
+.grid2{display:grid;grid-template-columns:1.5fr 1fr;gap:20px}
+.grid2-even{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:880px){.grid2,.grid2-even{grid-template-columns:1fr}.side{display:none}}
+
+table{width:100%;border-collapse:collapse;font-size:.84rem}
+th{background:#fdf3e8;color:var(--orange-d);text-align:left;padding:9px 12px;font-weight:700;font-size:.77rem}
+td{padding:9px 12px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#fffaf3}
+.badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:.72rem;font-weight:700}
+.b-green{background:#e7f8ef;color:#138046} .b-red{background:#fdeaea;color:#c92f2f}
+.b-amber{background:#fef0dc;color:#c2730a} .b-blue{background:#e9f1fb;color:#2566a8}
+.b-grey{background:#f1ece6;color:#8a7c70} .b-purple{background:#f3e8ff;color:#7c3aed}
+.bar{height:8px;border-radius:8px;background:#f1ece6;overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,var(--orange),var(--pink))}
+
+.deptrow{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.deptrow:last-child{border:none}
+.deptrow .dico{width:36px;height:36px;border-radius:11px;background:#f3e8ff;display:flex;align-items:center;justify-content:center;font-size:1.15rem}
+.deptrow .dname{width:152px;font-weight:700}
+.deptrow .dname small{display:block;color:var(--muted);font-weight:400;font-size:.72rem}
+.deptrow .dbar{flex:1}
+.deptrow .dpct{width:42px;text-align:right;font-weight:800;color:var(--purple)}
+.deptrow .dstat{width:128px;text-align:right}
+
+.feed{list-style:none}
+.feed li{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:.84rem}
+.feed li:last-child{border:none}
+.feed .dot{width:9px;height:9px;border-radius:50%;margin-top:6px;flex-shrink:0}
+.feed .t{color:var(--muted);font-size:.72rem;margin-left:auto;white-space:nowrap}
+
+/* phone / line */
+.phone{width:300px;background:#2b2440;border-radius:28px;padding:10px;box-shadow:0 12px 34px rgba(124,58,237,.25);margin:0 auto}
+.phone .screen{border-radius:20px;overflow:hidden;height:500px;display:flex;flex-direction:column}
+.phone .lhead{background:#06c755;color:#fff;padding:11px 14px;font-weight:700;font-size:.85rem;display:flex;align-items:center;gap:8px}
+.phone .lbody{flex:1;padding:12px;overflow-y:auto;background:#a7c4e0;display:flex;flex-direction:column;gap:9px}
+.phone .lfoot{display:flex;gap:6px;padding:8px;background:#f3f4f6}
+.phone .lfoot input{flex:1;border:1px solid #d7dce2;border-radius:18px;padding:7px 12px;font-size:.78rem;font-family:inherit;outline:none}
+.phone .lfoot button{background:#06c755;color:#fff;border:none;border-radius:18px;padding:0 14px;font-weight:700;cursor:pointer}
+.msg{max-width:80%;padding:8px 11px;border-radius:14px;font-size:.78rem;line-height:1.5;white-space:pre-line;word-break:break-word}
+.msg.in{background:#fff;align-self:flex-start;border-top-left-radius:4px}
+.msg.out{background:#06c755;color:#fff;align-self:flex-end;border-top-right-radius:4px}
+.msg .cmd{font-weight:700}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chips button{border:1px dashed var(--purple);background:#faf5ff;color:var(--purple);border-radius:16px;padding:5px 11px;font-size:.76rem;cursor:pointer;font-family:inherit}
+.chips button:hover{background:var(--purple);color:#fff}
+
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button{border:1px solid var(--line);background:#fff;padding:6px 14px;border-radius:20px;font-size:.8rem;cursor:pointer;color:var(--muted);font-family:inherit}
+.tabs button.on{background:var(--purple);color:#fff;border-color:var(--purple)}
+
+.note{background:#fff8ec;border:1px solid #f6e3bf;border-radius:13px;padding:12px 15px;font-size:.83rem;color:#8a6418;margin-bottom:18px}
+.note b{color:var(--orange-d)}
+.hint{font-size:.72rem;color:var(--muted);margin-top:6px}
+.flowchart{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.8rem}
+.flowchart .step{background:#f3e8ff;border:1px solid #e2d2fb;border-radius:11px;padding:9px 13px;text-align:center}
+.flowchart .step b{display:block;color:var(--purple);margin-top:2px}
+.flowchart .step.done{background:#e7f8ef;border-color:#bfe6cf}
+.flowchart .step.done b{color:var(--green)}
+.flowchart .arr{color:var(--muted)}
+.legend{font-size:.74rem;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:11px;height:11px;border-radius:4px;display:inline-block}
+.banner{background:linear-gradient(115deg,#7c3aed,#ec4899 60%,#f97316);color:#fff;border-radius:20px;padding:22px 26px;margin-bottom:22px;display:flex;align-items:center;gap:20px;box-shadow:0 10px 26px rgba(236,72,153,.22)}
+.banner .big{font-size:1.55rem;font-weight:800}
+.banner .desc{font-size:.86rem;color:#fdeaf5;max-width:580px;margin-top:4px}
+.banner .badge2{background:rgba(255,255,255,.22);color:#fff;padding:6px 14px;border-radius:20px;font-size:.76rem;font-weight:700;margin-left:auto;white-space:nowrap}
+
+.btn{border:none;border-radius:10px;padding:7px 13px;font-size:.8rem;font-weight:700;cursor:pointer;font-family:inherit}
+.btn-o{background:var(--orange);color:#fff} .btn-o:hover{background:var(--orange-d)}
+.btn-g{background:#e7f8ef;color:#138046} .btn-gr{background:#f1ece6;color:#8a7c70}
+.form-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:.72rem;color:var(--muted)}
+.field input,.field select{border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:.82rem;font-family:inherit;outline:none;background:#fffdfa}
+.field input:focus,.field select:focus{border-color:var(--purple)}
+.calc{font-size:.82rem;color:var(--purple);font-weight:700;margin-left:auto;align-self:center}
+.emp-pick{display:flex;gap:8px;margin-bottom:12px}
+.emp-pick button{border:1px solid var(--line);background:#fff;border-radius:11px;padding:8px 14px;cursor:pointer;font-family:inherit;font-size:.84rem}
+.emp-pick button.on{background:var(--purple);color:#fff;border-color:var(--purple)}
+/* new modules */
+.richmenu{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:330px}
+.richmenu div{background:#faf5ff;border:1px solid #e2d2fb;border-radius:13px;padding:15px 6px;text-align:center;font-size:.78rem;color:var(--purple);font-weight:700;cursor:pointer}
+.richmenu div:hover{background:var(--purple);color:#fff}
+.richmenu div span{display:block;font-size:1.5rem;margin-bottom:5px}
+.toggle{display:inline-flex;background:#f1ece6;border-radius:13px;padding:4px;margin-bottom:16px}
+.toggle button{border:none;background:transparent;padding:8px 18px;border-radius:10px;font-family:inherit;font-size:.84rem;font-weight:700;color:var(--muted);cursor:pointer}
+.toggle button.on{background:#fff;color:var(--purple);box-shadow:var(--shadow)}
+.sugg{border-left:4px solid var(--red);background:#fff6f6;border-radius:11px;padding:13px 16px;font-size:.84rem;margin-bottom:12px;line-height:1.6}
+.sugg.warn{border-color:var(--yellow);background:#fff9ec}
+.sugg.ok{border-color:var(--green);background:#f2fbf6}
+.sugg ul{margin:8px 0 0 18px}.sugg li{margin:3px 0}
+.lamp{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:middle;margin-right:3px}
+.health-g{background:var(--green)} .health-y{background:var(--yellow)} .health-r{background:var(--red)}
+.chan{display:flex;align-items:center;gap:11px;padding:10px 12px;border:1px solid var(--line);border-radius:13px;margin-bottom:8px}
+.chan .ci{font-size:1.45rem}
+.memcard{background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;border-radius:16px;padding:18px;margin-bottom:12px;box-shadow:0 6px 18px rgba(236,72,153,.25)}
+.memcard .lvl{font-size:.74rem;opacity:.92}
+.memcard .name{font-size:1.25rem;font-weight:800;margin:2px 0 12px}
+.memcard .pts{font-size:1.7rem;font-weight:800}
+.igpost{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:12px}
+.igpost .ih{display:flex;align-items:center;gap:8px;padding:9px 12px;font-weight:700;font-size:.82rem}
+.igpost .ih .av{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--pink))}
+.igpost .pic{height:150px;display:flex;align-items:center;justify-content:center;font-size:3rem;background:linear-gradient(135deg,#fde68a,#fca5a5,#c4b5fd)}
+.igpost .cap{padding:10px 12px;font-size:.8rem;line-height:1.5;white-space:pre-line}
+.rolesw{display:flex;align-items:center;gap:3px;background:#f3e8ff;border-radius:12px;padding:3px}
+.rolesw .rl{font-size:.71rem;color:var(--purple);font-weight:700;padding:0 5px}
+.rolesw button{border:none;background:transparent;font-family:inherit;font-size:.78rem;font-weight:700;color:var(--muted);padding:5px 11px;border-radius:9px;cursor:pointer}
+.rolesw button.on{background:#fff;color:var(--purple);box-shadow:var(--shadow)}
+.pno{color:var(--red)}
+#permMatrix td:not(:first-child){text-align:center;font-weight:700}
+.road{position:relative;padding-left:30px;margin-top:4px}
+.road:before{content:'';position:absolute;left:9px;top:8px;bottom:8px;width:3px;background:linear-gradient(var(--purple),var(--pink),var(--orange))}
+.phase{position:relative;margin-bottom:15px;background:var(--card);border-radius:14px;padding:14px 18px;box-shadow:var(--shadow)}
+.phase:before{content:'';position:absolute;left:-25px;top:18px;width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid var(--purple)}
+.phase.now:before{background:var(--orange);border-color:var(--orange)}
+.phase h3{font-size:.97rem;color:var(--purple);margin-bottom:3px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.phase .ph-no{background:var(--purple);color:#fff;border-radius:8px;font-size:.72rem;padding:2px 9px;font-weight:700}
+.phase .ph-eff{margin-left:auto;font-size:.7rem;color:var(--muted);background:#f3f0f7;padding:2px 10px;border-radius:9px;font-weight:700}
+.phase .ph-why{font-size:.8rem;color:var(--muted);margin-top:6px}
+.phase ul{margin:8px 0 0 18px;font-size:.84rem}.phase li{margin:2px 0}
+.demo-flag{position:fixed;right:14px;bottom:14px;background:var(--yellow);color:#5a3d00;font-size:.72rem;font-weight:800;padding:6px 13px;border-radius:20px;box-shadow:var(--shadow);z-index:50}
+h3.mini{font-size:.9rem;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="logo"><span class="blk">90</span>玖零二代目</div>
+      <div class="sub">🧸 全公司整合營運中心</div>
+    </div>
+    <nav class="nav" id="nav">
+      <div class="group">總覽</div>
+      <a data-sec="home" data-min="1" class="active"><span class="ico">🏠</span>營運總覽<span class="pct">Live</span></a>
+      <a data-sec="hr" data-min="2"><span class="ico">👥</span>員工管理<span class="pct">HR</span></a>
+      <div class="group">7 大部門</div>
+      <a data-sec="money" data-min="3"><span class="ico">💰</span>財務<span class="pct">80%</span></a>
+      <a data-sec="procurement" data-min="2"><span class="ico">📦</span>採購<span class="pct">30%</span></a>
+      <a data-sec="inventory" data-min="1"><span class="ico">🏷️</span>庫存<span class="pct">20%</span></a>
+      <a data-sec="sales" data-min="1"><span class="ico">🧾</span>銷售<span class="pct">30%</span></a>
+      <a data-sec="marketing" data-min="2"><span class="ico">📣</span>行銷<span class="pct">15%</span></a>
+      <a data-sec="customer" data-min="2"><span class="ico">🤝</span>顧客/寄賣<span class="pct">15%</span></a>
+      <a data-sec="admin" data-min="3"><span class="ico">🗂️</span>行政/稅務<span class="pct">20%</span></a>
+      <div class="group">🤖 智慧模組（新）</div>
+      <a data-sec="ichiban" data-min="1"><span class="ico">🎴</span>一番賞監控<span class="pct">NEW</span></a>
+      <a data-sec="automkt" data-min="2"><span class="ico">⚡</span>自動行銷<span class="pct">NEW</span></a>
+      <a data-sec="member" data-min="2"><span class="ico">🪪</span>會員中心<span class="pct">NEW</span></a>
+      <a data-sec="groupbot" data-min="2"><span class="ico">🤖</span>群組 AI 助手<span class="pct">NEW</span></a>
+      <div class="group">工具</div>
+      <a data-sec="line" data-min="1"><span class="ico">💬</span>LINE 指令中心</a>
+      <a data-sec="about" data-min="1"><span class="ico">🧭</span>系統藍圖</a>
+      <a data-sec="roadmap" data-min="1"><span class="ico">🗺️</span>開發路線圖</a>
+      <a data-sec="perms" data-min="3"><span class="ico">🔐</span>權限與帳號<span class="pct">老闆</span></a>
+    </nav>
+    <div class="foot">示範原型 v0.2<br>資料為展示用模擬值</div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <h1 id="pageTitle">營運總覽</h1>
+      <span class="crumb" id="crumb">首頁 / Dashboard</span>
+      <div class="spacer"></div>
+      <span class="pill live">● 即時連線 Cyberbiz</span>
+      <span class="pill">2026/06/29</span>
+      <div class="rolesw" id="roleSw"><span class="rl">檢視身分</span><button data-r="1">員工</button><button data-r="2">店長</button><button data-r="3" class="on">負責人</button></div>
+      <div class="who"><div class="av" id="whoAv">Ann</div><span id="whoName">annei・負責人</span></div>
+    </div>
+    <div class="content">
+
+    <!-- HOME -->
+    <section id="sec-home" class="section show">
+      <div class="banner">
+        <div>
+          <div class="big">一個系統，管整間店 🧸</div>
+          <div class="desc">把財務、採購、庫存、銷售、行銷、顧客寄賣、行政人事 7 大部門 ＋ 員工管理，整併進同一個後台。資料只進一次、全公司共用；每天自動跑，用 LINE 就能下指令。</div>
+        </div>
+        <div class="badge2">整體完成度 約 31%</div>
+      </div>
+      <div class="cards">
+        <div class="card" data-min="2"><div class="label">本月營收（含稅）</div><div class="value">NT$ 486,200</div><div class="sub up">▲ 8.4% 較上月</div></div>
+        <div class="card" data-min="3"><div class="label">本月毛利率</div><div class="value">37.2%</div><div class="sub up">▲ 1.1pt</div></div>
+        <div class="card"><div class="label">Cyberbiz 在庫</div><div class="value">11,419 <small>件 / 1,426 品項</small></div><div class="sub">每日自動同步</div></div>
+        <div class="card"><div class="label">待處理事項</div><div class="value">14 <small>件</small></div><div class="sub down">含 4 項真缺件</div></div>
+        <div class="card"><div class="label">在職員工</div><div class="value">2 <small>人</small></div><div class="sub">PT 1・正職 1</div></div>
+      </div>
+      <div class="panel" data-min="3">
+        <h2>☀️ 今日老闆日報<span class="tag">每早自動推播給負責人</span></h2>
+        <div class="grid2">
+          <div>
+            <div class="msg in" style="max-width:100%">📊 玖零 6/29 老闆日報
+昨日營收 NT$48,600（▲8.4%）｜毛利率 37.2%
+現金收 NT$31,000・轉帳 2 筆
+⚠️ 需注意：
+・真缺件 4 項（海綿寶寶吊卡…）
+・進貨單 #42 待付款 ¥21,200
+・哥吉拉一番賞滯銷，建議清尾
+✅ 已自動：Cyberbiz 抓取、寄賣月結推播
+👉 今日待你決策：2 件</div>
+          </div>
+          <div>
+            <h3 class="mini">為什麼值得做</h3>
+            <ul style="font-size:.84rem;line-height:1.9">
+              <li>老闆不用登入，每早一則就掌握全店</li>
+              <li>只報「異常 ＋ 待決策」，不洗版</li>
+              <li>串財務／庫存／一番賞／帳務群既有資料，開發量小</li>
+            </ul>
+            <div class="hint">只有「負責人」看得到此區（權限分層）。切到員工／店長身分會消失。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="panel" data-min="2"><h2>各部門建置進度<span class="tag">點左側選單看每個部門</span></h2><div id="deptList"></div></div>
+        <div class="panel">
+          <h2>今日待辦與警示<span class="tag">跨部門</span></h2>
+          <ul class="feed">
+            <li><span class="dot" style="background:var(--red)"></span><div>庫存：海綿寶寶吊卡 缺件 −13，待補單</div><span class="t">真缺件</span></li>
+            <li><span class="dot" style="background:var(--yellow)"></span><div>採購：阿命「獵人一番賞」進貨單 #42 待付款</div><span class="t">採購</span></li>
+            <li><span class="dot" style="background:var(--yellow)"></span><div>庫存：6 項低於警戒值，建議補貨</div><span class="t">庫存</span></li>
+            <li><span class="dot" style="background:var(--blue)"></span><div>顧客：6/1 寄賣月結 已推播 4 位寄賣者</div><span class="t">已完成</span></li>
+            <li><span class="dot" style="background:var(--blue)"></span><div>行政：7 月奇數月 VAT 申報（7/15 前）</div><span class="t">提醒</span></li>
+            <li><span class="dot" style="background:var(--green)"></span><div>財務：6/29 Cyberbiz 抓取完成，P&L 已更新</div><span class="t">自動</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="panel" data-min="3"><h2>近 6 個月營收 / 毛利</h2><canvas id="revChart" height="150"></canvas></div>
+        <div class="panel" data-min="2"><h2>各部門自動化省下的人工<span class="tag">估算</span></h2><canvas id="timeChart" height="150"></canvas><div class="hint">以「原本手工時數」對比「系統自動完成」估算，供討論用。</div></div>
+      </div>
+    </section>
+
+    <!-- HR -->
+    <section id="sec-hr" class="section">
+      <p class="lead">員工資料、班表、薪資、補休、勞健保與到期文件，集中一處管理。串接行政與財務模組。</p>
+      <div class="cards">
+        <div class="card"><div class="label">在職員工</div><div class="value">2 <small>人</small></div><div class="sub">PT 1・正職 1</div></div>
+        <div class="card" data-min="3"><div class="label">本月應發薪資</div><div class="value">NT$ 63,480</div><div class="sub">含勞健保雇主負擔</div></div>
+        <div class="card"><div class="label">本週排班時數</div><div class="value">76 <small>小時</small></div><div class="sub">2 人合計</div></div>
+        <div class="card"><div class="label">補休餘額</div><div class="value">8 <small>小時</small></div><div class="sub down">1 筆將於 90 天到期</div></div>
+      </div>
+      <div class="panel">
+        <h2>員工名冊<span class="tag">點員工看薪資單 ↓</span></h2>
+        <div class="emp-pick" id="empPick">
+          <button data-e="0" class="on">👩 黃美佳・兼職PT</button>
+          <button data-e="1">👩 郭苡祈（小七）・正職</button>
+        </div>
+        <table>
+          <thead><tr><th>員工</th><th>職別</th><th>計薪</th><th>投保金額</th><th>本月時數</th><th>補休</th><th>狀態</th></tr></thead>
+          <tbody>
+            <tr><td>黃美佳</td><td>兼職 PT</td><td>時薪 NT$190</td><td>五合一加保 11,100</td><td>92.0 h</td><td>0 h</td><td><span class="badge b-green">在職</span></td></tr>
+            <tr><td>郭苡祈（小七）</td><td>正職</td><td>月薪 NT$34,000</td><td>級距帶入 34,800</td><td>176 h</td><td>8 h</td><td><span class="badge b-green">在職</span></td></tr>
+          </tbody>
+        </table>
+        <div class="legend"><span>勞健保費率（2026）：勞保 12.5%・健保 5.17%・勞退 6%（雇主）・職災 0.21%</span></div>
+      </div>
+      <div class="grid2-even">
+        <div class="panel">
+          <h2>本週班表<span class="tag">換班走 LINE：換班 5/12 家有急事</span></h2>
+          <table>
+            <thead><tr><th>日</th><th>一</th><th>二</th><th>三</th><th>四</th><th>五</th><th>六</th></tr></thead>
+            <tbody>
+              <tr><td>美佳</td><td></td><td>13-21</td><td>13-21</td><td></td><td>13-21</td><td>11-21</td></tr>
+              <tr><td>小七</td><td>11-19</td><td>11-19</td><td></td><td>11-19</td><td>11-19</td><td>11-21</td></tr>
+            </tbody>
+          </table>
+          <div class="hint">換班申請會推播給店長審核（示範介面）。</div>
+        </div>
+        <div class="panel" data-min="3">
+          <h2>薪資單預覽<span class="tag" id="payTag">郭苡祈 · 2026/06</span></h2>
+          <table><tbody id="payBody"></tbody></table>
+          <div class="hint">加班費依勞基法 §24、補休依 §32-1 自動計算；可一鍵產 PDF 薪資單。</div>
+        </div>
+      </div>
+      <div class="note">💡 <b>員工管理</b>整合既有的<b>玖零薪資系統</b>（FastAPI／勞健保級距／PDF 薪資單，已驗證 3 筆實際薪資），加上排班、補休追蹤、合約到期提醒，補上目前「排班靠 LINE 群組、稅務手工」的痛點。</div>
+    </section>
+
+    <!-- MONEY -->
+    <section id="sec-money" class="section">
+      <p class="lead">每天自動從 Cyberbiz 抓營收，算 P&L、產 Google Sheets 儀表板與 PDF 月報。完成度最高（80%），最接近上線。</p>
+      <div class="note">🔌 <b>資料來源擴充</b>：除了 Cyberbiz（銷售），規劃接上「<a onclick="navTo('groupbot')" style="color:var(--orange-d);font-weight:700;cursor:pointer;text-decoration:underline">群組 AI 助手</a>」的<b>叫貨群／Email（採購成本）</b>與<b>帳務群（收支／轉帳）</b>，P&L 才完整。</div>
+      <div class="cards">
+        <div class="card"><div class="label">本月營收</div><div class="value">NT$ 486,200</div><div class="sub up">▲ 8.4%</div></div>
+        <div class="card"><div class="label">銷貨成本</div><div class="value">NT$ 305,400</div><div class="sub">62.8% of 營收</div></div>
+        <div class="card"><div class="label">毛利</div><div class="value">NT$ 180,800</div><div class="sub up">毛利率 37.2%</div></div>
+        <div class="card"><div class="label">營業淨利</div><div class="value">NT$ 92,300</div><div class="sub up">▲ 5.6%</div></div>
+      </div>
+      <div class="grid2">
+        <div class="panel"><h2>月營收趨勢</h2><canvas id="moneyChart" height="160"></canvas></div>
+        <div class="panel">
+          <h2>系統狀態</h2>
+          <div class="flowchart" style="flex-direction:column;align-items:stretch;gap:10px">
+            <div class="step done">✅ Cyberbiz 每日自動抓取<b>已上線（本機排程）</b></div>
+            <div class="step done">✅ P&L 計算 + Google Sheets 儀表板<b>運作中</b></div>
+            <div class="step done">✅ PDF 月報自動產出<b>運作中</b></div>
+            <div class="step">⏳ LINE Bot 查帳指令<b>待 LINE API token</b></div>
+            <div class="step">⏳ 搬上 VPS 雲端排程<b>規劃中</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>最近交易（示範）</h2>
+        <table>
+          <thead><tr><th>日期</th><th>品項</th><th>數量</th><th>金額</th><th>毛利</th><th>分類</th></tr></thead>
+          <tbody>
+            <tr><td>06/29</td><td>遊戲王 LOCR 卡盒</td><td>3</td><td>NT$ 4,470</td><td class="up">+1,260</td><td><span class="badge b-blue">卡牌</span></td></tr>
+            <tr><td>06/29</td><td>獵人一番賞（散抽）</td><td>22</td><td>NT$ 2,200</td><td class="up">+880</td><td><span class="badge b-amber">一番賞</span></td></tr>
+            <tr><td>06/28</td><td>海綿寶寶吊卡</td><td>6</td><td>NT$ 1,140</td><td class="up">+540</td><td><span class="badge b-grey">精品</span></td></tr>
+            <tr><td>06/28</td><td>哥吉拉手指偶</td><td>4</td><td>NT$ 1,560</td><td class="up">+620</td><td><span class="badge b-grey">公仔</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PROCUREMENT -->
+    <section id="sec-procurement" class="section">
+      <p class="lead">進貨從下單 → 到貨 → 付款的全流程，日幣匯率自動換算、多供應商比價。完成後成本自動回寫財務、到貨自動加庫存。</p>
+      <div class="cards">
+        <div class="card"><div class="label">今日 JPY/TWD</div><div class="value">0.213</div><div class="sub up">▲ 0.002</div></div>
+        <div class="card"><div class="label">進行中進貨單</div><div class="value" id="poCount">5 <small>張</small></div><div class="sub">2 待到貨・1 待付款</div></div>
+        <div class="card"><div class="label">本月進貨額</div><div class="value">NT$ 212,800</div><div class="sub">≈ ¥1,000,000</div></div>
+        <div class="card"><div class="label">合作供應商</div><div class="value">6 <small>家</small></div><div class="sub">阿命・阿桓・Jungle…</div></div>
+      </div>
+      <div class="panel">
+        <h2>新增進貨單<span class="tag">試打看看 — 日幣會即時換算</span></h2>
+        <div class="form-row">
+          <div class="field"><label>供應商</label><select id="fSup"><option>阿命</option><option>阿桓</option><option>Jungle</option></select></div>
+          <div class="field" style="flex:1;min-width:160px"><label>品項</label><input id="fItem" placeholder="例：獵人一番賞 1箱"></div>
+          <div class="field"><label>日幣金額 ¥</label><input id="fJpy" type="number" value="21200" style="width:110px"></div>
+          <div class="calc" id="fCalc">≈ NT$ 4,516</div>
+          <button class="btn btn-o" id="fAdd">＋ 建立進貨單</button>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>供應商</th><th>品項</th><th>金額</th><th>狀態</th><th>操作</th></tr></thead>
+          <tbody id="poBody">
+            <tr><td>#42</td><td>阿命</td><td>獵人一番賞 1箱</td><td>¥21,200</td><td><span class="badge b-amber">待付款</span></td><td><button class="btn btn-g" onclick="payPO(this)">標記付款</button></td></tr>
+            <tr><td>#43</td><td>阿桓</td><td>遊戲王 LOCR 1箱</td><td>¥18,000</td><td><span class="badge b-blue">待到貨</span></td><td><button class="btn btn-g" onclick="arrivePO(this)">標記到貨</button></td></tr>
+            <tr><td>#44</td><td>Jungle</td><td>海綿寶寶吊卡 ×50</td><td>¥9,500</td><td><span class="badge b-blue">待到貨</span></td><td><button class="btn btn-g" onclick="arrivePO(this)">標記到貨</button></td></tr>
+          </tbody>
+        </table>
+        <div class="hint">「標記到貨」會自動加庫存並通知預購顧客；「標記付款」會把成本回寫財務帳（示範連動）。</div>
+      </div>
+      <div class="note">🤖 <b>新</b>：叫貨可由「<a onclick="navTo('groupbot')" style="color:var(--orange-d);font-weight:700;cursor:pointer;text-decoration:underline">群組 AI 助手</a>」自動偵測 —— Bot 讀供應商群與 Email、解析標示新貨、勾選後通知工作群叫貨，確認後一鍵轉成這裡的採購單。</div>
+    </section>
+
+    <!-- INVENTORY -->
+    <section id="sec-inventory" class="section">
+      <p class="lead">與 Cyberbiz 同步庫存、低量警示、一番賞獨立追蹤、慢銷品分析。目前正在做「庫存整帳」把系統量校準回實盤。</p>
+      <div class="cards">
+        <div class="card"><div class="label">在庫總量</div><div class="value">11,419 <small>件</small></div><div class="sub">1,426 品項</div></div>
+        <div class="card"><div class="label">整帳已對準</div><div class="value">282 <small>項</small></div><div class="sub up">實盤＝系統</div></div>
+        <div class="card"><div class="label">待調整</div><div class="value">123 <small>項</small></div><div class="sub down">含真缺件 4</div></div>
+        <div class="card"><div class="label">一番賞整套</div><div class="value">7 <small>套</small></div><div class="sub">獨立追蹤</div></div>
+      </div>
+      <div class="grid2">
+        <div class="panel">
+          <h2>庫存整帳進度<span class="tag">以 Cyberbiz「已盤點」標籤為基準</span></h2>
+          <canvas id="invChart" height="150"></canvas>
+          <div class="legend"><span><i style="background:#16a34a"></i>已對準 282</span><span><i style="background:#f59e0b"></i>待調整 119</span><span><i style="background:#ef4444"></i>真缺件 4</span></div>
+        </div>
+        <div class="panel">
+          <h2>低庫存警示<span class="tag">LINE：低庫存</span></h2>
+          <table>
+            <thead><tr><th>品項</th><th>現量</th><th>警戒</th></tr></thead>
+            <tbody>
+              <tr><td>海綿寶寶吊卡</td><td class="down">−13</td><td>5</td></tr>
+              <tr><td>哥吉拉手指偶</td><td class="down">−4</td><td>3</td></tr>
+              <tr><td>巧克力餅乾盒</td><td class="down">2</td><td>6</td></tr>
+              <tr><td>史萊姆瓷盤</td><td class="down">1</td><td>4</td></tr>
+            </tbody>
+          </table>
+          <div style="margin-top:10px"><button class="btn btn-o" onclick="navTo('groupbot')">→ 一鍵丟到群組助手叫貨</button></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>一番賞剩餘賞別<span class="tag">LINE：一番賞 獵人 / 抽出 獵人一番賞 B賞</span></h2>
+        <table>
+          <thead><tr><th>主題</th><th>A</th><th>B</th><th>C</th><th>D</th><th>LAST</th><th>整套成本</th></tr></thead>
+          <tbody>
+            <tr><td>獵人一番賞</td><td>1</td><td>2</td><td>5</td><td>12</td><td><span class="badge b-amber">未抽</span></td><td>NT$ 17,800</td></tr>
+            <tr><td>哥吉拉一番賞</td><td>0</td><td>1</td><td>3</td><td>8</td><td><span class="badge b-grey">已出</span></td><td>NT$ 21,000</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SALES -->
+    <section id="sec-sales" class="section">
+      <p class="lead">POS 已在跑，補上預購管理、到貨自動通知、退換貨記錄。串接庫存：到貨就推播給預購者。</p>
+      <div class="cards">
+        <div class="card"><div class="label">待取貨預購</div><div class="value">8 <small>單</small></div><div class="sub">3 已到貨待通知</div></div>
+        <div class="card"><div class="label">本月預購額</div><div class="value">NT$ 36,500</div><div class="sub up">▲ 預購回流</div></div>
+        <div class="card"><div class="label">到貨通知訂閱</div><div class="value">42 <small>人</small></div><div class="sub">一番賞最熱門</div></div>
+        <div class="card"><div class="label">本月退換貨</div><div class="value">2 <small>件</small></div><div class="sub">皆已處理</div></div>
+      </div>
+      <div class="panel">
+        <h2>預購單<span class="tag">按按鈕試核銷</span></h2>
+        <table>
+          <thead><tr><th>#</th><th>顧客</th><th>商品</th><th>數量</th><th>訂金</th><th>狀態</th><th>操作</th></tr></thead>
+          <tbody>
+            <tr><td>#P23</td><td>小明</td><td>獵人一番賞</td><td>1 組</td><td>500</td><td><span class="badge b-amber">已到貨・待通知</span></td><td><button class="btn btn-g" onclick="notifyPre(this)">推播到貨</button></td></tr>
+            <tr><td>#P24</td><td>大偉</td><td>遊戲王 LOCR</td><td>2 盒</td><td>1,000</td><td><span class="badge b-blue">等到貨</span></td><td><button class="btn btn-gr" disabled>等到貨</button></td></tr>
+            <tr><td>#P25</td><td>小美</td><td>哥吉拉公仔</td><td>1</td><td>800</td><td><span class="badge b-amber">已到貨・待取</span></td><td><button class="btn btn-g" onclick="pickPre(this)">核銷取貨</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">🔗 <b>跨部門串接</b>：採購標記「到貨 #43」→ 庫存自動增加 → 銷售自動推播給訂閱「遊戲王」與預購此商品的顧客。一條動作，三個部門連動。</div>
+    </section>
+
+    <!-- MARKETING -->
+    <section id="sec-marketing" class="section">
+      <p class="lead">LINE 官方帳號會員系統、依標籤分群推播、AI 生成 IG 文案。社群排程用 Meta Business Suite，不另外開發。</p>
+      <div class="cards">
+        <div class="card"><div class="label">LINE 會員</div><div class="value">318 <small>人</small></div><div class="sub up">▲ 12 本週</div></div>
+        <div class="card"><div class="label">本月推播</div><div class="value">4 <small>檔</small></div><div class="sub">開封率 41%</div></div>
+        <div class="card"><div class="label">分群標籤</div><div class="value">9 <small>群</small></div><div class="sub">一番賞・卡牌・公仔…</div></div>
+        <div class="card"><div class="label">AI 文案產出</div><div class="value">17 <small>篇</small></div><div class="sub">本月</div></div>
+      </div>
+      <div class="grid2-even">
+        <div class="panel"><h2>會員分群<span class="tag">LINE：推播 一番賞 訊息</span></h2><canvas id="mktChart" height="170"></canvas></div>
+        <div class="panel">
+          <h2>AI 文案生成（示範）<span class="tag">LINE：AI文案 獵人一番賞 7/1到貨</span></h2>
+          <div class="msg in" style="max-width:100%">🎯 獵人一番賞 7/1 到貨！
+A賞 西索壓克力立牌、B賞 小傑造型公仔，全店最後 7 套，抽完不補🔥
+即日起開放預購，訂金 500 卡位 👉 私訊「預購」
+#獵人 #一番賞 #玖零玩具 #台中玩具店</div>
+          <div class="hint">由 marketing/ai_writer.py 產生，可一鍵貼到 IG / FB。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CUSTOMER -->
+    <section id="sec-customer" class="section">
+      <p class="lead">寄賣月結自動化、寄賣登記與售出核銷、顧客偏好記錄。每月 1 日自動算月結並推播給各寄賣者。</p>
+      <div class="cards">
+        <div class="card"><div class="label">寄賣者</div><div class="value">14 <small>人</small></div><div class="sub">本月新增 2</div></div>
+        <div class="card"><div class="label">寄賣中商品</div><div class="value">86 <small>件</small></div><div class="sub">在架</div></div>
+        <div class="card"><div class="label">本月寄賣售出</div><div class="value">NT$ 12,400</div><div class="sub">分潤已結</div></div>
+        <div class="card"><div class="label">月結狀態</div><div class="value">已完成</div><div class="sub up">6/1 推播 4 位</div></div>
+      </div>
+      <div class="panel">
+        <h2>寄賣月結<span class="tag">LINE：寄賣登記 小美 精品 300 5 / 售出 #C23 / 月結</span></h2>
+        <table>
+          <thead><tr><th>寄賣者</th><th>在架</th><th>本月售出</th><th>售出額</th><th>分潤(70%)</th><th>狀態</th></tr></thead>
+          <tbody>
+            <tr><td>小美</td><td>5</td><td>3</td><td>900</td><td>630</td><td><span class="badge b-green">已推播</span></td></tr>
+            <tr><td>阿哲</td><td>12</td><td>4</td><td>2,800</td><td>1,960</td><td><span class="badge b-green">已推播</span></td></tr>
+            <tr><td>Kevin</td><td>8</td><td>0</td><td>0</td><td>0</td><td><span class="badge b-grey">無異動</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="panel">
+        <h2>顧客偏好<span class="tag">LINE：顧客偏好 大偉 喜歡遊戲王 / 查詢偏好 大偉</span></h2>
+        <table>
+          <thead><tr><th>顧客</th><th>偏好</th><th>近期消費</th></tr></thead>
+          <tbody>
+            <tr><td>大偉</td><td>遊戲王、卡牌</td><td>遊戲王 LOCR ×2</td></tr>
+            <tr><td>小明</td><td>一番賞（獵人）</td><td>獵人一番賞 ×22 抽</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ADMIN -->
+    <section id="sec-admin" class="section">
+      <p class="lead">台灣稅務計算（直接讀財務資料算 VAT）、合約與進口文件到期提醒。與員工管理共用人事資料。</p>
+      <div class="cards">
+        <div class="card"><div class="label">下次 VAT 申報</div><div class="value">7/15 前</div><div class="sub down">奇數月申報</div></div>
+        <div class="card"><div class="label">本期應繳營業稅</div><div class="value">NT$ 18,600</div><div class="sub">系統自動試算</div></div>
+        <div class="card"><div class="label">30 天內到期文件</div><div class="value">2 <small>份</small></div><div class="sub down">含 1 份供應商合約</div></div>
+        <div class="card"><div class="label">本月換班申請</div><div class="value">1 <small>件</small></div><div class="sub">待店長審核</div></div>
+      </div>
+      <div class="grid2-even">
+        <div class="panel">
+          <h2>稅務試算<span class="tag">讀 money 財務資料 → calculate_vat</span></h2>
+          <table><tbody>
+            <tr><td>本期銷項稅額</td><td style="text-align:right">42,300</td></tr>
+            <tr><td>本期進項稅額</td><td style="text-align:right">−23,700</td></tr>
+            <tr><td style="font-weight:700">應繳營業稅</td><td style="text-align:right;font-weight:700;color:var(--purple)">18,600</td></tr>
+          </tbody></table>
+          <div class="hint">台灣 VAT 每兩個月、奇數月 15 日前申報，系統提前提醒。</div>
+        </div>
+        <div class="panel">
+          <h2>文件到期提醒<span class="tag">LINE：文件到期</span></h2>
+          <table>
+            <thead><tr><th>文件</th><th>到期日</th><th>剩餘</th></tr></thead>
+            <tbody>
+              <tr><td>阿命供應商協議</td><td>2026/07/20</td><td><span class="badge b-amber">21 天</span></td></tr>
+              <tr><td>店面租約</td><td>2026/07/25</td><td><span class="badge b-amber">26 天</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ICHIBAN -->
+    <section id="sec-ichiban" class="section">
+      <p class="lead">每天登記一番賞抽況，系統算回收率與「售完風險」。好賞抽完或售速變慢時，主動提醒並生成對沖活動建議。</p>
+      <div class="cards">
+        <div class="card"><div class="label">監控中套數</div><div class="value">3 <small>套</small></div><div class="sub">前場散抽</div></div>
+        <div class="card" data-min="2"><div class="label">今日抽出</div><div class="value">38 <small>抽</small></div><div class="sub up">NT$ 19,000</div></div>
+        <div class="card" data-min="2"><div class="label">平均回收率</div><div class="value">112%</div><div class="sub up">已過成本線</div></div>
+        <div class="card" data-min="2"><div class="label">需介入</div><div class="value">1 <small>套</small></div><div class="sub down">哥吉拉・紅燈</div></div>
+      </div>
+      <div class="grid2">
+        <div class="panel">
+          <h2>每日配率登記<span class="tag">登記後即時更新</span></h2>
+          <div class="form-row">
+            <div class="field"><label>主題</label><select id="ikSet"><option>獵人</option><option>鬼滅</option><option>哥吉拉</option></select></div>
+            <div class="field"><label>今日抽出（抽）</label><input id="ikN" type="number" value="8" style="width:100px"></div>
+            <div class="field"><label>抽中高價賞</label><select id="ikHi"><option>無</option><option>A賞</option><option>B賞</option><option>LAST賞</option></select></div>
+            <div class="calc" id="ikCalc">＋ NT$ 4,000</div>
+            <button class="btn btn-o" id="ikAdd">登記</button>
+          </div>
+          <table>
+            <thead><tr><th>時間</th><th>主題</th><th>抽數</th><th>金額</th><th>高價賞</th></tr></thead>
+            <tbody id="ikLog">
+              <tr><td>今 19:40</td><td>獵人</td><td>6</td><td>NT$ 3,000</td><td><span class="badge b-grey">無</span></td></tr>
+              <tr><td>今 16:10</td><td>哥吉拉</td><td>2</td><td>NT$ 1,000</td><td><span class="badge b-grey">無</span></td></tr>
+              <tr><td>今 14:30</td><td>獵人</td><td>5</td><td>NT$ 2,500</td><td><span class="badge b-amber">B賞</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="panel" data-min="2">
+          <h2>回收率走勢<span class="tag">已收金額 ÷ 整套成本</span></h2>
+          <canvas id="ikChart" height="170"></canvas>
+          <div class="hint">100% = 回本；超過代表這套已轉盈，重點轉為「把剩餘抽數順利賣完」。</div>
+        </div>
+      </div>
+      <div class="panel" data-min="2">
+        <h2>健康度看板</h2>
+        <table>
+          <thead><tr><th>主題</th><th>進度</th><th>回收率</th><th>剩餘高價賞</th><th>近 3 日售速</th><th>健康</th></tr></thead>
+          <tbody>
+            <tr><td>獵人一番賞</td><td>40 / 80 抽<div class="bar" style="margin-top:5px"><i style="width:50%"></i></div></td><td>112%</td><td><span class="badge b-amber">A×1 B×2 LAST</span></td><td>8 抽/日</td><td><span class="lamp health-g"></span>健康</td></tr>
+            <tr><td>鬼滅一番賞</td><td>10 / 70 抽<div class="bar" style="margin-top:5px"><i style="width:14%"></i></div></td><td>28%</td><td><span class="badge b-green">全賞在</span></td><td>剛上架</td><td><span class="lamp health-g"></span>健康</td></tr>
+            <tr><td>哥吉拉一番賞</td><td>66 / 80 抽<div class="bar" style="margin-top:5px"><i style="width:82%"></i></div></td><td>157%</td><td><span class="badge b-red">好賞已出</span></td><td class="down">2 抽/日 ↓</td><td><span class="lamp health-r"></span>滯銷</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="panel" data-min="2">
+        <h2>系統建議<span class="tag">配率變差時自動生成</span></h2>
+        <div class="sugg">
+          <b>⚠️ 哥吉拉一番賞 — 建議盡快清尾</b><br>
+          好賞（A/B/LAST）已抽完，剩 14 抽多為 C/D 賞；近 3 日售速從 8 → 2 抽/日。已回本，但剩餘抽數續壓貨架與成本。
+          <ul>
+            <li><b>清倉活動：</b>剩餘抽數 9 折，或「滿 3 抽送小物」</li>
+            <li><b>綁定熱銷對沖：</b>與「遊戲王 LOCR 新品」組「買卡盒送 1 抽」</li>
+            <li><b>直播代抽：</b>週五晚直播衝量，預估 3 天清完</li>
+          </ul>
+          <div style="margin-top:9px"><button class="btn btn-o" onclick="gotoMkt('✅ 已從一番賞建議帶入「哥吉拉清倉活動」草稿 — 下方可生成 IG / LINE 並排程')">一鍵建立清倉活動 → 自動行銷</button></div>
+        </div>
+        <div class="sugg warn">
+          <b>🟡 獵人一番賞 — LAST 賞還在，趁勢拉抽</b><br>
+          LAST 賞未出是最強宣傳點。建議發一則「LAST 賞還在等你」限動／LINE 推播，把握 LAST 出之前的衝刺期。
+          <div style="margin-top:9px"><button class="btn btn-o" onclick="gotoMkt('✅ 已帶入「獵人 LAST 賞宣傳」草稿 — 下方可生成並排程')">生成宣傳文 → 自動行銷</button></div>
+        </div>
+        <div class="sugg ok"><b>✅ 鬼滅一番賞 — 維持現狀</b><br>剛上架、全賞在、續抽動力足，暫不需介入。系統會持續盯售速。</div>
+      </div>
+      <div class="note">💡 <b>運作邏輯</b>：每天（或每抽）登記抽況 → 系統算「回收率（已收 ÷ 成本）」＋「剩餘高價賞」＋「售速趨勢」→ 三者轉差就亮燈、生成對沖建議。建議可一鍵丟進「自動行銷」直接發。</div>
+    </section>
+
+    <!-- AUTO MARKETING -->
+    <section id="sec-automkt" class="section">
+      <p class="lead">商品到貨後，系統自動生成文案並多通路發佈：IG 貼文、FB、LINE 分群推播。進貨一接上，行銷就跟著跑。</p>
+      <div id="amBanner" class="note" style="display:none"></div>
+      <div class="panel">
+        <h2>自動行銷流程</h2>
+        <div class="flowchart" style="justify-content:center">
+          <div class="step done">採購到貨<b>到貨 #43</b></div><span class="arr">→</span>
+          <div class="step done">偵測新品/補貨<b>系統判斷</b></div><span class="arr">→</span>
+          <div class="step">AI 生成文案<b>ai_writer</b></div><span class="arr">→</span>
+          <div class="step">多通路發佈<b>IG / FB / LINE</b></div><span class="arr">→</span>
+          <div class="step">成效回收<b>開封 / 點擊</b></div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="panel">
+          <h2>自動規則<span class="tag">事件 → 動作</span></h2>
+          <table>
+            <thead><tr><th>觸發事件</th><th>自動動作</th><th>通路 / 對象</th></tr></thead>
+            <tbody>
+              <tr><td>新品到貨</td><td>生成上市文 ＋ 推播</td><td>IG・LINE（相關分群）</td></tr>
+              <tr><td>補貨到貨</td><td>到貨通知</td><td>LINE（預購 ＋ 訂閱者）</td></tr>
+              <tr><td>一番賞剩尾</td><td>清倉文 / 限動</td><td>IG 限動・一番賞分群</td></tr>
+              <tr><td>會員生日</td><td>生日優惠券</td><td>LINE（個人）</td></tr>
+            </tbody>
+          </table>
+          <h2 style="margin-top:20px">通路狀態</h2>
+          <div class="chan"><span class="ci">📷</span><div><b>Instagram</b><div class="hint">Meta Business Suite 排程</div></div><span class="badge b-amber" style="margin-left:auto">待綁定</span></div>
+          <div class="chan"><span class="ci">💬</span><div><b>LINE 官方帳號</b><div class="hint">Messaging API 推播</div></div><span class="badge b-amber" style="margin-left:auto">待 token</span></div>
+          <div class="chan"><span class="ci">👍</span><div><b>Facebook 粉專</b><div class="hint">Meta Business Suite</div></div><span class="badge b-amber" style="margin-left:auto">待綁定</span></div>
+        </div>
+        <div class="panel">
+          <h2>模擬：到貨觸發行銷<span class="tag">按按鈕看自動產出</span></h2>
+          <div class="form-row">
+            <div class="field" style="flex:1;min-width:170px"><label>到貨商品</label><select id="amSel"><option>獵人一番賞（新品）</option><option>遊戲王 LOCR（補貨）</option><option>哥吉拉公仔（新品）</option></select></div>
+            <button class="btn btn-o" id="amGo">⚡ 自動生成行銷</button>
+          </div>
+          <div id="amOut" style="display:none"></div>
+          <div class="hint" id="amHint">選一個到貨商品，按「自動生成行銷」，系統會同時產出 IG 貼文與 LINE 推播。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MEMBER -->
+    <section id="sec-member" class="section">
+      <p class="lead">給顧客用的會員介面（手機）。可獨立運行（自建會員資料庫），或串接 Cyberbiz 既有會員 —— 兩種架構下面可切換比較。</p>
+      <div class="toggle" id="memToggle">
+        <button class="on" data-m="solo">獨立會員系統</button>
+        <button data-m="cb">串接 Cyberbiz</button>
+        <button data-m="hybrid">混合（建議）</button>
+      </div>
+      <div class="grid2">
+        <div class="panel">
+          <h2 id="memArchTitle">架構：獨立會員系統</h2>
+          <div id="memArch"></div>
+        </div>
+        <div class="panel">
+          <h2>會員 App 介面（LINE LIFF）<span class="tag">顧客端</span></h2>
+          <div class="phone"><div class="screen" style="height:480px">
+            <div class="lhead" style="background:linear-gradient(135deg,#7c3aed,#ec4899)">🪪 玖零會員中心</div>
+            <div class="lbody" style="background:#faf7ff;display:block;padding:14px">
+              <div class="memcard">
+                <div class="lvl">⭐ 金卡會員</div>
+                <div class="name">大偉</div>
+                <div class="lvl">點數</div><div class="pts">1,250</div>
+              </div>
+              <table style="font-size:.82rem">
+                <tr><td>我的預購</td><td style="text-align:right">2 筆待取</td></tr>
+                <tr><td>到貨通知訂閱</td><td style="text-align:right">遊戲王・一番賞</td></tr>
+                <tr><td>我的偏好</td><td style="text-align:right">遊戲王、卡牌</td></tr>
+                <tr><td>本月專屬優惠</td><td style="text-align:right">滿千送 1 抽</td></tr>
+                <tr><td>近 90 天消費</td><td style="text-align:right">NT$ 8,640</td></tr>
+              </table>
+              <div style="margin-top:12px"><button class="btn btn-o" style="width:100%" onclick="okMsg(this,'🔔 已訂閱到貨通知')">🔔 訂閱到貨通知</button></div>
+            </div>
+          </div></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>後台會員管理<span class="tag">店家端</span></h2>
+        <table>
+          <thead><tr><th>會員</th><th>等級</th><th>點數</th><th>標籤</th><th>近 90 天消費</th></tr></thead>
+          <tbody>
+            <tr><td>大偉</td><td><span class="badge b-amber">金卡</span></td><td>1,250</td><td>遊戲王・卡牌</td><td>NT$ 8,640</td></tr>
+            <tr><td>小明</td><td><span class="badge b-grey">銀卡</span></td><td>680</td><td>一番賞（獵人）</td><td>NT$ 4,200</td></tr>
+            <tr><td>小美</td><td><span class="badge b-grey">一般</span></td><td>120</td><td>精品</td><td>NT$ 900</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- GROUP BOT -->
+    <section id="sec-groupbot" class="section">
+      <p class="lead">AI Bot 進駐各個 LINE 群組，自動讀訊息與 Email、解析標示商品，彙整成「今日新貨」勾選清單，再回推工作群叫貨。帳務群登記的轉帳／收支也一起進財務。</p>
+      <div class="cards">
+        <div class="card"><div class="label">進駐群組</div><div class="value">4 <small>個</small></div><div class="sub">供應商／工作／帳務／老闆</div></div>
+        <div class="card"><div class="label">今日偵測新貨</div><div class="value">6 <small>項</small></div><div class="sub up">來自 Email ＋ 群訊息</div></div>
+        <div class="card"><div class="label">待叫貨</div><div class="value">4 <small>項</small></div><div class="sub down">已勾選 2</div></div>
+        <div class="card"><div class="label">帳務群本月登記</div><div class="value">23 <small>筆</small></div><div class="sub">自動入帳</div></div>
+      </div>
+
+      <div class="panel">
+        <h2>Bot 進駐的群組</h2>
+        <div class="grid2-even">
+          <div class="chan"><span class="ci">📦</span><div><b>供應商群 / Email</b><div class="hint">讀新貨訊息與報價 Email → 解析商品、自動標籤</div></div><span class="badge b-blue" style="margin-left:auto">讀取中</span></div>
+          <div class="chan"><span class="ci">👷</span><div><b>工作群（店員）</b><div class="hint">接收「今日要叫的貨」通知、回報數量</div></div><span class="badge b-blue" style="margin-left:auto">推播</span></div>
+          <div class="chan"><span class="ci">💴</span><div><b>帳務群（轉帳/收支）</b><div class="hint">固定格式登記付款、雜支 → 自動入帳</div></div><span class="badge b-amber" style="margin-left:auto">登記式</span></div>
+          <div class="chan"><span class="ci">🔔</span><div><b>老闆專線</b><div class="hint">重點摘要、需決策事項才通知你</div></div><span class="badge b-grey" style="margin-left:auto">摘要</span></div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="panel">
+          <h2>① Email / 群訊息 → AI 解析標示<span class="tag">按解析看結果</span></h2>
+          <div class="msg in" style="max-width:100%">📧 來自：阿命（供應商）
+主旨：7 月新番一番賞＋遊戲王補貨
+・獵人一番賞 7/1 可訂，一箱 ¥21,200
+・遊戲王 LOCR 現貨補 2 箱，¥18,000／箱
+・新增 海賊王一番賞，預計 7/10，¥20,800</div>
+          <div style="margin:10px 0"><button class="btn btn-o" id="gbParse">🤖 AI 解析這封 Email</button></div>
+          <div id="gbParseOut" style="display:none"></div>
+        </div>
+        <div class="panel">
+          <h2>② 今日新貨雷達<span class="tag">勾選要叫的貨</span></h2>
+          <table>
+            <thead><tr><th><input type="checkbox" id="gbAll"></th><th>商品</th><th>供應商</th><th>價格</th><th>標籤</th></tr></thead>
+            <tbody id="gbList">
+              <tr><td><input type="checkbox" class="gbck" checked></td><td>獵人一番賞</td><td>阿命</td><td>¥21,200</td><td><span class="badge b-amber">一番賞</span></td></tr>
+              <tr><td><input type="checkbox" class="gbck" checked></td><td>遊戲王 LOCR ×2箱</td><td>阿命</td><td>¥18,000</td><td><span class="badge b-blue">卡牌</span></td></tr>
+              <tr><td><input type="checkbox" class="gbck"></td><td>海賊王一番賞（預訂）</td><td>阿命</td><td>¥20,800</td><td><span class="badge b-amber">一番賞</span></td></tr>
+              <tr><td><input type="checkbox" class="gbck"></td><td>哥吉拉公仔 ×12</td><td>阿桓</td><td>¥31,000</td><td><span class="badge b-grey">公仔</span></td></tr>
+            </tbody>
+          </table>
+          <div style="margin-top:10px"><button class="btn btn-o" id="gbNotify">勾選後 → 通知工作群叫貨</button></div>
+          <div id="gbNotifyOut" style="display:none;margin-top:12px"></div>
+        </div>
+      </div>
+
+      <div class="panel" data-min="3">
+        <h2>③ 帳務群登記 → 自動入帳<span class="tag">annei 的點子：專群登記比較可行</span></h2>
+        <div class="grid2-even">
+          <div>
+            <div class="msg in">付阿命 進貨款 NT$6,800 已轉帳 🏦</div>
+            <div class="msg in">店租 25,000 6/30 自動扣款</div>
+            <div class="msg in">小七 代墊 包材 480，收據已拍 📷</div>
+          </div>
+          <div>
+            <h3 class="mini">AI 解析後入帳</h3>
+            <table>
+              <thead><tr><th>日期</th><th>項目</th><th>類別</th><th>金額</th></tr></thead>
+              <tbody>
+                <tr><td>6/29</td><td>付阿命進貨款</td><td><span class="badge b-amber">進貨</span></td><td class="down">−6,800</td></tr>
+                <tr><td>6/30</td><td>店租</td><td><span class="badge b-grey">固定費用</span></td><td class="down">−25,000</td></tr>
+                <tr><td>6/29</td><td>代墊包材</td><td><span class="badge b-grey">雜支</span></td><td class="down">−480</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="hint">帳務全自動較難（憑證／分類／對帳）；但用「專門的帳務群＋固定登記格式」，AI 就能穩定解析入帳 —— 這條路最務實。</div>
+      </div>
+
+      <div class="panel" data-min="3">
+        <h2>財務系統的三個資料來源<span class="tag">不再只吃 Cyberbiz</span></h2>
+        <div class="flowchart" style="justify-content:center">
+          <div class="step done">Cyberbiz<b>銷售 / 庫存</b></div>
+          <div class="step">叫貨群 / Email<b>採購成本</b></div>
+          <div class="step">帳務群<b>收支 / 轉帳</b></div>
+          <span class="arr">→</span>
+          <div class="step done">財務系統<b>P&L 自動彙整</b></div>
+        </div>
+        <div class="hint">原本財務只吃 Cyberbiz；接上叫貨群與帳務群後，進貨成本與雜支也自動進帳，P&L 才完整。</div>
+      </div>
+      <div class="note">⚠️ <b>給合夥人補一句</b>：Bot 進群是「讀訊息 ＋ 固定指令」，不會亂發言；讀 Email 需先授權信箱；帳務群建議定一個簡單登記格式，解析最穩。本頁為示範模擬。</div>
+    </section>
+
+    <!-- ROADMAP -->
+    <section id="sec-roadmap" class="section">
+      <p class="lead">不是一次做完，而是「先把會動的接上、每段都有可驗收的成果」。順序依：離完成的距離、跨部門依賴、投入後多快有感。</p>
+      <div class="note">🎯 <b>最快有感的組合</b>：先做 <b>Phase 0 + 1 + 3</b>（前置 → 財務上線 → 一番賞監控）。財務每天用、一番賞開發量小又獨特，先讓大家「看到系統真的省事」，再往外擴。<br><span class="hint">下方規模為相對估計（小/中/大），實際時程依投入人力而定；不含對外報價。</span></div>
+      <div class="road">
+        <div class="phase now">
+          <h3><span class="ph-no">Phase 0</span>前置（只有人能做）<span class="ph-eff">1–2 週・人工</span></h3>
+          <div class="ph-why">為什麼先：這幾項卡住所有 LINE Bot 與自動排程，沒做完後面都動不了。</div>
+          <ul>
+            <li>申請 LINE Messaging API、填入 token</li>
+            <li>Cyberbiz session／Google token 自動續期機制（目前 7 天到期是痛點）</li>
+            <li>以管理員身分設定每日排程</li>
+          </ul>
+        </div>
+        <div class="phase">
+          <h3><span class="ph-no">Phase 1</span>地基：財務上線 ＋ 帳號權限<span class="ph-eff">規模 中</span></h3>
+          <div class="ph-why">為什麼：財務最成熟（80%）、每天都用；先上線建立信任。權限分層是多人共用的前提。</div>
+          <ul>
+            <li>財務 80%→100%：LINE 查帳指令、排程上 VPS、月報穩定產出</li>
+            <li>帳號權限分層（員工／店長／負責人）</li>
+            <li>一個 LINE 官方帳號 ＋ 圖文選單（員工指令／顧客選單共用）</li>
+          </ul>
+        </div>
+        <div class="phase">
+          <h3><span class="ph-no">Phase 2</span>打通 採購 ↔ 庫存 ↔ 財務 ＋ 群組 AI 助手<span class="ph-eff">規模 大</span></h3>
+          <div class="ph-why">為什麼：一條動作連動三部門，省下最多重複輸入，是整合的核心價值。</div>
+          <ul>
+            <li>群組助手：讀供應商群／Email → 新貨雷達 → 通知工作群叫貨</li>
+            <li>採購流程：下單 → 到貨（自動加庫存）→ 付款（回寫財務）</li>
+            <li>庫存低量警示 → 自動建議補貨</li>
+          </ul>
+        </div>
+        <div class="phase">
+          <h3><span class="ph-no">Phase 3</span>一番賞配率監控<span class="ph-eff">規模 小–中</span></h3>
+          <div class="ph-why">為什麼：店家獨有、開發量不大、立刻有感；可穿插在 Phase 2 期間做。</div>
+          <ul>
+            <li>每日登記抽況 → 回收率／健康度 → 對沖活動建議</li>
+            <li>建議一鍵接「自動行銷」發清倉／宣傳</li>
+          </ul>
+        </div>
+        <div class="phase">
+          <h3><span class="ph-no">Phase 4</span>自動化行銷 ＋ 會員中心<span class="ph-eff">規模 中–大</span></h3>
+          <div class="ph-why">為什麼：開始主動帶客、帶營收。會員資料架構建議走「混合」。</div>
+          <ul>
+            <li>到貨觸發 IG／FB／LINE 分群推播</li>
+            <li>會員 LIFF（會員卡／點數／訂閱／偏好）</li>
+          </ul>
+        </div>
+        <div class="phase">
+          <h3><span class="ph-no">Phase 5</span>收尾省手工：寄賣月結 ＋ 行政稅務 ＋ 帳務群<span class="ph-eff">規模 中</span></h3>
+          <div class="ph-why">為什麼：把剩下的手工自動化，財務全貌才完整。</div>
+          <ul>
+            <li>寄賣自動月結推播</li>
+            <li>VAT 提醒、稅務試算</li>
+            <li>帳務群固定格式 → 自動入帳</li>
+          </ul>
+        </div>
+      </div>
+      <div class="note">🔧 <b>貫穿全程的優化</b>：把 7 個各自獨立的子專案，逐步收斂到「<b>單一資料庫 ＋ 單一後台</b>」；Cyberbiz/Google token 自動續期；排程上雲。這些不是新功能，但決定系統好不好維護。</div>
+      <div class="note">🪶 <b>先不做 / 簡化（控成本）</b>：行銷的 UGC 獎勵與回購預測、客訴完整模組先緩；盤點 App 三版整併成一個；不換 POS（留 Cyberbiz）；不每部門各做一個 Bot —— 力氣集中在會動、有感的功能上，不把預算花在用不到的地方。</div>
+    </section>
+
+    <!-- PERMS -->
+    <section id="sec-perms" class="section" data-min="3">
+      <p class="lead">帳號分層：員工、店長、負責人／合夥人看到的不一樣。背後帳務（房租、水電、勞健保、稅務、分潤）只有老闆層看得到。下面是權限設計與帳號。</p>
+      <div class="note">🔐 <b>設計原則</b>：員工只看「做事需要的」；店長看「整間店的營運」；負責人／合夥人看「錢的全貌與決策資料」。可用右上角「檢視身分」切換 —— 左側選單與各頁內容會跟著變（現在請以負責人身分看本頁）。</div>
+      <div class="panel">
+        <h2>權限對照表<span class="tag">✓可見　△部分　✗不可見</span></h2>
+        <table id="permMatrix">
+          <thead><tr><th>資料 / 功能</th><th>員工</th><th>店長</th><th>負責人／合夥人</th></tr></thead>
+          <tbody>
+            <tr><td>庫存查詢（數量）</td><td>✓</td><td>✓</td><td>✓</td></tr>
+            <tr><td>銷售 / 預購 / 取貨操作</td><td>✓</td><td>✓</td><td>✓</td></tr>
+            <tr><td>一番賞抽況登記</td><td>✓</td><td>✓</td><td>✓</td></tr>
+            <tr><td>自己的班表 / 薪資單</td><td>✓</td><td>✓</td><td>✓</td></tr>
+            <tr><td>商品成本 / 毛利率</td><td class="pno">✗</td><td>△ 營運</td><td>✓</td></tr>
+            <tr><td>全店營收 / 達成率</td><td class="pno">✗</td><td>✓</td><td>✓</td></tr>
+            <tr><td>排班管理 / 換班審核</td><td class="pno">✗</td><td>✓</td><td>✓</td></tr>
+            <tr><td>採購叫貨 / 供應商比價</td><td class="pno">✗</td><td>✓</td><td>✓</td></tr>
+            <tr><td>行銷推播 / 會員資料</td><td class="pno">✗</td><td>✓</td><td>✓</td></tr>
+            <tr><td>寄賣月結 / 顧客資料</td><td class="pno">✗</td><td>✓</td><td>✓</td></tr>
+            <tr><td>供應商付款 / 議價成本</td><td class="pno">✗</td><td>△</td><td>✓</td></tr>
+            <tr><td>其他員工薪資明細</td><td class="pno">✗</td><td class="pno">✗</td><td>✓</td></tr>
+            <tr><td>勞健保雇主負擔 / 薪資總額</td><td class="pno">✗</td><td class="pno">✗</td><td>✓</td></tr>
+            <tr><td>房租 / 水電 / 雜支</td><td class="pno">✗</td><td class="pno">✗</td><td>✓</td></tr>
+            <tr><td>完整 P&L / 淨利</td><td class="pno">✗</td><td class="pno">✗</td><td>✓</td></tr>
+            <tr><td>稅務（VAT / 營所稅）</td><td class="pno">✗</td><td class="pno">✗</td><td>✓</td></tr>
+            <tr><td>帳務群 / 銀行轉帳 / 現金</td><td class="pno">✗</td><td class="pno">✗</td><td>✓</td></tr>
+            <tr><td>合夥分潤 / 出資 / 股權</td><td class="pno">✗</td><td class="pno">✗</td><td>✓</td></tr>
+            <tr><td>帳號權限管理</td><td class="pno">✗</td><td class="pno">✗</td><td>✓</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="grid2-even">
+        <div class="panel">
+          <h2>帳號</h2>
+          <table>
+            <thead><tr><th>姓名</th><th>角色</th><th>可見範圍</th></tr></thead>
+            <tbody>
+              <tr><td>黃美佳</td><td><span class="badge b-grey">員工</span></td><td>前場操作（庫存／銷售／一番賞登記）</td></tr>
+              <tr><td>郭苡祈（小七）</td><td><span class="badge b-blue">店長</span></td><td>全店營運，不含老闆私帳</td></tr>
+              <tr><td>annei</td><td><span class="badge b-amber">負責人</span></td><td>全部 ＋ 權限管理</td></tr>
+              <tr><td>合夥人</td><td><span class="badge b-purple">合夥人</span></td><td>財務全貌；人事操作另議</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <h2>還可以再分的（發想）</h2>
+          <ul style="font-size:.85rem;line-height:1.95">
+            <li><b>折舊 / 設備採購</b>（冷氣、層架、扭蛋機）</li>
+            <li><b>借款 / 還款 / 利息</b></li>
+            <li><b>現金存提 / 零用金 / 保險箱</b></li>
+            <li><b>退款 / 客訴賠償損失</b></li>
+            <li><b>行銷預算與廣告花費</b></li>
+            <li><b>合夥人往來 / 股東墊款</b></li>
+            <li><b>業績獎金門檻</b>（店長可見、金額老闆定）</li>
+            <li><b>合約 / 租約條款 / 押金</b></li>
+          </ul>
+          <div class="hint">這些多屬「老闆層」，但哪些要開給店長看，可逐項調。</div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>權限稽核紀錄<span class="tag">誰看了 / 改了什麼</span></h2>
+        <table>
+          <thead><tr><th>時間</th><th>帳號</th><th>動作</th></tr></thead>
+          <tbody>
+            <tr><td>今 21:02</td><td>小七（店長）</td><td>查看 採購比價</td></tr>
+            <tr><td>今 20:45</td><td>美佳（員工）</td><td>登記 獵人一番賞抽出</td></tr>
+            <tr><td>今 19:30</td><td>annei（負責人）</td><td>檢視 財務 P&L</td></tr>
+            <tr><td>今 18:10</td><td>小七（店長）</td><td>核銷 預購 #P25</td></tr>
+          </tbody>
+        </table>
+        <div class="hint">多帳號（尤其有合夥人）時留痕很重要：敏感資料誰看過、誰改過都查得到。</div>
+      </div>
+    </section>
+
+    <!-- LINE -->
+    <section id="sec-line" class="section">
+      <p class="lead">全公司的指令都走同一個 LINE 官方帳號。員工打字、系統處理、自動回覆。下面的手機可以真的輸入指令試試看。</p>
+      <div class="note">🔑 <b>目前最大卡點</b>：LINE Messaging API 尚未申請、token 還沒填進系統。一旦申請完成，下面所有部門的 LINE 指令就能同時上線。</div>
+      <div class="grid2">
+        <div class="panel">
+          <h2>指令速查表</h2>
+          <div class="tabs" id="cmdTabs">
+            <button class="on" data-c="all">全部</button>
+            <button data-c="採購">採購</button><button data-c="庫存">庫存</button>
+            <button data-c="銷售">銷售</button><button data-c="顧客">顧客</button>
+            <button data-c="行銷">行銷</button><button data-c="行政">行政</button>
+          </div>
+          <table id="cmdTable"><thead><tr><th>部門</th><th>指令</th><th>說明</th></tr></thead><tbody></tbody></table>
+        </div>
+        <div class="panel">
+          <h2>模擬對話<span class="tag">可輸入</span></h2>
+          <div class="chips" id="chips">
+            <button>低庫存</button><button>匯率</button><button>我的班表</button>
+            <button>比價 獵人一番賞</button><button>月結</button>
+          </div>
+          <div class="phone">
+            <div class="screen">
+              <div class="lhead">💬 玖零玩具 官方帳號</div>
+              <div class="lbody" id="lbody">
+                <div class="msg in">嗨～我是玖零小幫手 🧸
+試著輸入指令，例如「低庫存」、「匯率」、「我的班表」。</div>
+              </div>
+              <div class="lfoot">
+                <input id="lineInput" placeholder="輸入指令…">
+                <button id="lineSend">送出</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>LINE 圖文選單（Rich Menu）<span class="tag">顧客點按即觸發，不用記指令</span></h2>
+        <div class="grid2-even">
+          <div class="richmenu">
+            <div onclick="navTo('member')"><span>🪪</span>會員卡</div>
+            <div onclick="navTo('inventory')"><span>🔍</span>查庫存</div>
+            <div onclick="navTo('ichiban')"><span>🎴</span>一番賞</div>
+            <div onclick="navTo('sales')"><span>🛒</span>預購</div>
+            <div onclick="okMsg(this,'🔔 已訂閱')"><span>🔔</span>到貨通知</div>
+            <div onclick="navTo('automkt')"><span>📣</span>最新活動</div>
+          </div>
+          <div>
+            <h3 class="mini">介面相關功能（串接 LINE Bot）</h3>
+            <ul style="font-size:.85rem;line-height:1.95">
+              <li>圖文選單一鍵進各功能，顧客不用記指令</li>
+              <li>「會員卡」開啟 LIFF 會員介面（見 <b>會員中心</b>）</li>
+              <li>「到貨通知」＝ 訂閱 ＋ 之後自動推播</li>
+              <li>「最新活動」＝ 自動行銷推播的落地頁</li>
+              <li>員工端走文字指令、顧客端走圖文選單，同一個帳號</li>
+            </ul>
+            <div class="hint">點點看左邊的選單，會跳到對應功能（示範）。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="sec-about" class="section">
+      <p class="lead">這個示範要傳達的一件事：把 7 個各自為政的小工具，整併成一個共用資料、互相連動、每天自動跑的系統。</p>
+      <div class="panel">
+        <h2>整合前 vs 整合後</h2>
+        <div class="grid2-even">
+          <div>
+            <h3 class="mini" style="color:var(--red)">現在（分散）</h3>
+            <ul style="list-style:none;font-size:.85rem;line-height:2">
+              <li>📄 財務、庫存、薪資各一套，資料重複輸入</li>
+              <li>💬 排班、換班靠 LINE 群組口頭喬</li>
+              <li>🧮 寄賣月結、稅務靠手算</li>
+              <li>🔌 7 個子專案各自有後台</li>
+              <li>⏰ 多數要人記得去跑</li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="mini" style="color:var(--green)">目標（整合）</h3>
+            <ul style="list-style:none;font-size:.85rem;line-height:2">
+              <li>🗄️ 一份資料全公司共用，輸入一次</li>
+              <li>🤝 部門連動：到貨→加庫存→通知顧客</li>
+              <li>🤖 每天自動跑，異常才提醒</li>
+              <li>🖥️ 一個後台 ＋ 一個 LINE 帳號管全店</li>
+              <li>👥 員工、薪資、班表也在同一處</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>技術架構（白話版）</h2>
+        <div class="flowchart" style="justify-content:center">
+          <div class="step">Cyberbiz POS<b>銷售/庫存來源</b></div><span class="arr">→</span>
+          <div class="step done">每日自動抓取<b>Python 排程</b></div><span class="arr">→</span>
+          <div class="step done">共用資料庫<b>整合後台</b></div><span class="arr">→</span>
+          <div class="step">儀表板 + LINE Bot<b>人看 / 人用</b></div>
+        </div>
+        <div class="hint" style="text-align:center;margin-top:14px">後端 Python（Flask/FastAPI）・資料庫 SQLite・前端網頁儀表板・LINE 官方帳號互動・Google Sheets 報表</div>
+      </div>
+      <div class="note">📌 <b>給合夥人的一句話</b>：這不是要一次做完，而是把已經會動的財務（80%）當主幹，逐個把採購、庫存、銷售、人事接上來；每接一個，省下的手工就立刻看得到。本頁所有數字為示範模擬值。</div>
+    </section>
+
+    </div>
+  </div>
+</div>
+<div class="demo-flag">🧪 示範原型・模擬資料</div>
+
+<script>
+const titles={home:['營運總覽','首頁 / Dashboard'],hr:['員工管理','人事 / HR'],money:['財務自動化','01 財務 Finance'],
+procurement:['採購管理','02 採購 Procurement'],inventory:['庫存管理','03 庫存 Inventory'],sales:['銷售流程','04 銷售 Sales'],
+marketing:['行銷自動化','05 行銷 Marketing'],customer:['顧客 / 寄賣','06 顧客服務 Customer'],admin:['行政 / 稅務','07 行政 Admin'],
+ichiban:['一番賞配率監控','智慧模組 / 新'],automkt:['自動化行銷','智慧模組 / 新'],member:['會員中心','智慧模組 / 新'],
+groupbot:['群組 AI 助手','智慧模組 / 新'],perms:['權限與帳號','工具 / 帳號分層'],
+roadmap:['開發路線圖','工具 / 推進順序'],
+line:['LINE 指令中心','工具 / LINE Bot'],about:['系統藍圖','關於這個系統']};
+function navTo(s){const a=document.querySelector('#nav a[data-sec="'+s+'"]');if(a)a.click();}
+function okMsg(btn,text){const s=document.createElement('span');s.textContent=' '+text;s.style.cssText='color:var(--green);font-weight:700;font-size:.8rem;margin-left:8px';btn.insertAdjacentElement('afterend',s);btn.disabled=true;btn.style.opacity=.5;}
+function gotoMkt(text){navTo('automkt');const b=document.getElementById('amBanner');if(b){b.textContent=text;b.style.display='block';}}
+const drawn={};
+document.querySelectorAll('#nav a').forEach(a=>a.addEventListener('click',()=>{
+  const s=a.dataset.sec;
+  document.querySelectorAll('#nav a').forEach(x=>x.classList.remove('active'));a.classList.add('active');
+  document.querySelectorAll('.section').forEach(x=>x.classList.remove('show'));
+  document.getElementById('sec-'+s).classList.add('show');
+  document.getElementById('pageTitle').textContent=titles[s][0];
+  document.getElementById('crumb').textContent=titles[s][1];
+  window.scrollTo(0,0);
+  if(charts[s]&&!drawn[s]){charts[s]();drawn[s]=1;}
+}));
+
+// dept list
+const depts=[
+  ['💰','財務 Finance','每日抓帳 / P&L / 月報',80,'b-green','LINE Bot 待上線'],
+  ['📦','採購 Procurement','進貨流程 / 比價 / 匯率',30,'b-amber','框架在，流程未完整'],
+  ['🏷️','庫存 Inventory','整帳 / 警示 / 一番賞',20,'b-amber','整帳進行中'],
+  ['🧾','銷售 Sales','預購 / 到貨通知',30,'b-amber','POS 已跑，補流程'],
+  ['📣','行銷 Marketing','會員 / 推播 / AI文案',15,'b-red','幾乎全手動'],
+  ['🤝','顧客 Customer','寄賣月結 / 偏好',15,'b-red','月結靠手算'],
+  ['🗂️','行政 Admin','稅務 / 排班 / 文件',20,'b-amber','排班/稅務手工'],
+];
+document.getElementById('deptList').innerHTML=depts.map(d=>`
+ <div class="deptrow"><div class="dico">${d[0]}</div>
+   <div class="dname">${d[1]}<small>${d[2]}</small></div>
+   <div class="dbar"><div class="bar"><i style="width:${d[3]}%"></i></div></div>
+   <div class="dpct">${d[3]}%</div>
+   <div class="dstat"><span class="badge ${d[4]}">${d[5]}</span></div></div>`).join('');
+
+// payslip switch
+const pays=[
+ {tag:'黃美佳 · 2026/06',rows:[['工資（時薪190 × 92h）',17480],['平日加班加給',640],['勞保自付',-240],['健保自付',-150],['__實發薪資',17730]]},
+ {tag:'郭苡祈 · 2026/06',rows:[['本薪（月薪）',34000],['國定假日出勤加給',1133],['勞保自付',-870],['健保自付',-540],['__實發薪資',33723]]},
+];
+function renderPay(i){
+  const p=pays[i];document.getElementById('payTag').textContent=p.tag;
+  document.getElementById('payBody').innerHTML=p.rows.map(r=>{
+    const fin=r[0].startsWith('__');const name=fin?r[0].slice(2):r[0];
+    const neg=r[1]<0;const v=(neg?'−':'')+Math.abs(r[1]).toLocaleString();
+    return `<tr><td style="${fin?'font-weight:700':''}">${name}</td><td style="text-align:right;${fin?'font-weight:700;color:var(--purple)':(neg?'color:var(--red)':'')}">${v}</td></tr>`;
+  }).join('');
+}
+renderPay(1);
+document.querySelectorAll('#empPick button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#empPick button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  renderPay(+b.dataset.e);
+}));
+
+// procurement form
+const RATE=0.213;let poId=44;
+const fJpy=document.getElementById('fJpy'),fCalc=document.getElementById('fCalc');
+function recalc(){fCalc.textContent='≈ NT$ '+Math.round((+fJpy.value||0)*RATE).toLocaleString();}
+fJpy.addEventListener('input',recalc);
+document.getElementById('fAdd').addEventListener('click',()=>{
+  const item=document.getElementById('fItem').value.trim()||'(未填品項)';
+  const sup=document.getElementById('fSup').value;const jpy=+fJpy.value||0;poId++;
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td>#${poId}</td><td>${sup}</td><td>${item}</td><td>¥${jpy.toLocaleString()}</td>
+   <td><span class="badge b-blue">待到貨</span></td><td><button class="btn btn-g" onclick="arrivePO(this)">標記到貨</button></td>`;
+  document.getElementById('poBody').appendChild(tr);
+  document.getElementById('fItem').value='';
+});
+function arrivePO(btn){const tr=btn.closest('tr');tr.querySelector('.badge').className='badge b-green';tr.querySelector('.badge').textContent='已到貨 → 庫存+ / 已通知';btn.outerHTML='<span class="badge b-grey">完成</span>';}
+function payPO(btn){const tr=btn.closest('tr');tr.querySelector('.badge').className='badge b-green';tr.querySelector('.badge').textContent='已付款 → 回寫財務';btn.outerHTML='<span class="badge b-grey">完成</span>';}
+function notifyPre(btn){const tr=btn.closest('tr');tr.querySelector('.badge').className='badge b-green';tr.querySelector('.badge').textContent='已推播到貨通知 🔔';btn.outerHTML='<span class="badge b-amber">待取</span>';}
+function pickPre(btn){const tr=btn.closest('tr');tr.querySelector('.badge').className='badge b-grey';tr.querySelector('.badge').textContent='已取貨';btn.outerHTML='<span class="badge b-grey">完成</span>';}
+
+// LINE commands
+const cmds=[
+ ['採購','進貨 阿命 獵人一番賞 1箱 21200JPY','建立進貨單'],['採購','到貨 #42','標記到貨（自動加庫存）'],
+ ['採購','付款 #42 6800','標記付款（回寫財務）'],['採購','匯率','今日 JPY/TWD'],['採購','比價 獵人一番賞','各供應商報價比較'],
+ ['庫存','庫存 遊戲王LOCR','查詢庫存量'],['庫存','低庫存','低於警戒值的商品'],['庫存','一番賞 獵人','一番賞剩餘賞別'],
+ ['庫存','抽出 獵人一番賞 B賞','記錄抽出'],['庫存','慢銷品','30 天未售出商品'],
+ ['銷售','預購 小明 U123 獵人一番賞 1組 500','建立預購單'],['銷售','取貨 #P23','核銷取貨'],
+ ['銷售','訂閱 一番賞','到貨通知訂閱'],['銷售','退貨 小明 LOCR 商品瑕疵','退換貨記錄'],
+ ['顧客','寄賣登記 小美 精品 300 5','登記寄賣品'],['顧客','售出 #C23','記錄寄賣售出'],
+ ['顧客','月結','計算並推播月結'],['顧客','顧客偏好 大偉 喜歡遊戲王','記錄偏好'],
+ ['行銷','加入會員','顧客加入（自動觸發）'],['行銷','推播 一番賞 訊息內容','推播給指定標籤'],
+ ['行銷','AI文案 商品名 特色','AI 生成 IG 文案'],
+ ['行政','我的班表','查詢本週班表'],['行政','換班 5/12 家有急事','換班申請'],['行政','文件到期','30 天內到期文件'],
+];
+const cmdBody=document.querySelector('#cmdTable tbody');
+const colorOf={採購:'b-amber',庫存:'b-blue',銷售:'b-green',顧客:'b-grey',行銷:'b-red',行政:'b-purple'};
+function renderCmds(f){cmdBody.innerHTML=cmds.filter(c=>f==='all'||c[0]===f).map(c=>
+  `<tr><td><span class="badge ${colorOf[c[0]]}">${c[0]}</span></td><td><code>${c[1]}</code></td><td>${c[2]}</td></tr>`).join('');}
+renderCmds('all');
+document.querySelectorAll('#cmdTabs button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#cmdTabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');renderCmds(b.dataset.c);}));
+
+// LINE interactive
+const replies=[
+ [/^低庫存/,'⚠️ 4 項低於警戒：\n・海綿寶寶吊卡 −13\n・哥吉拉手指偶 −4\n・巧克力餅乾盒 2\n・史萊姆瓷盤 1'],
+ [/^匯率/,'💴 今日 JPY/TWD = 0.213（▲0.002）\n¥10,000 ≈ NT$2,130'],
+ [/^我的班表|^班表/,'📅 小七 本週班表\n二 11-19・四 11-19・五 11-19・六 11-21'],
+ [/^比價/,'💰 獵人一番賞 報價比較\n・阿命 ¥21,200（NT$4,516）✅最低\n・阿桓 ¥22,000（NT$4,686）\n・Jungle ¥22,800（NT$4,856）'],
+ [/^月結/,'🧾 6 月寄賣月結已計算\n・小美 售出900 分潤630\n・阿哲 售出2,800 分潤1,960\n已推播 4 位寄賣者 ✅'],
+ [/^庫存\s*/,'📦 查詢結果：\n遊戲王LOCR 現量 8 盒（警戒 4）'],
+ [/^進貨/,'✅ 已建立進貨單 #45\n狀態：待到貨\n（金額已依今日匯率換算 NT$）'],
+ [/^到貨\s*#?\d+/,'📦 已標記到貨\n→ 庫存自動 +量\n→ 已通知 3 位預購顧客 🔔'],
+ [/^一番賞/,'🎴 獵人一番賞 剩餘\nA1 B2 C5 D12 ・ LAST 未抽'],
+ [/^文件到期/,'📁 30 天內到期：\n・阿命供應商協議 7/20（21天）\n・店面租約 7/25（26天）'],
+ [/^預購/,'✅ 已建立預購單 #P26\n訂金已記錄，到貨會自動通知顧客'],
+ [/^慢銷品/,'🐢 30 天未售出 12 項，前三：\n・絕版扭蛋A ・舊版桌遊B ・贈品C'],
+];
+const lbody=document.getElementById('lbody'),lineInput=document.getElementById('lineInput');
+function addMsg(text,cls){const d=document.createElement('div');d.className='msg '+cls;d.textContent=text;lbody.appendChild(d);lbody.scrollTop=lbody.scrollHeight;}
+function sendLine(text){
+  text=text.trim();if(!text)return;addMsg(text,'out');
+  let r='🤖 我聽得懂這些：低庫存、匯率、我的班表、比價、月結、一番賞、文件到期、進貨、到貨、預購、慢銷品。\n（這是示範回覆）';
+  for(const[re,msg]of replies){if(re.test(text)){r=msg;break;}}
+  setTimeout(()=>addMsg(r,'in'),350);
+}
+document.getElementById('lineSend').addEventListener('click',()=>{sendLine(lineInput.value);lineInput.value='';});
+lineInput.addEventListener('keydown',e=>{if(e.key==='Enter'){sendLine(lineInput.value);lineInput.value='';}});
+document.querySelectorAll('#chips button').forEach(b=>b.addEventListener('click',()=>sendLine(b.textContent)));
+
+// ---- 一番賞 配率登記 ----
+const ikN=document.getElementById('ikN'),ikCalc=document.getElementById('ikCalc');
+function ikRecalc(){ikCalc.textContent='＋ NT$ '+((+ikN.value||0)*500).toLocaleString();}
+ikN.addEventListener('input',ikRecalc);ikRecalc();
+document.getElementById('ikAdd').addEventListener('click',()=>{
+  const set=document.getElementById('ikSet').value,n=+ikN.value||0,hi=document.getElementById('ikHi').value;
+  const hiBadge=hi==='無'?'<span class="badge b-grey">無</span>':'<span class="badge b-amber">'+hi+'</span>';
+  const tr=document.createElement('tr');
+  tr.innerHTML='<td>剛剛</td><td>'+set+'</td><td>'+n+'</td><td>NT$ '+(n*500).toLocaleString()+'</td><td>'+hiBadge+'</td>';
+  const tb=document.getElementById('ikLog');tb.insertBefore(tr,tb.firstChild);
+});
+
+// ---- 自動行銷 生成 ----
+const amData={
+ '獵人一番賞（新品）':{emoji:'🎴',grp:'一番賞＋卡牌分群',n:138,cap:`🎯 獵人一番賞 到貨開抽！
+A賞 西索壓克力立牌、B賞 小傑公仔，LAST 賞還在等你🔥
+單抽 NT$500，現場開抽 👉 私訊「預購」卡位
+#獵人 #一番賞 #玖零玩具 #台中玩具店`},
+ '遊戲王 LOCR（補貨）':{emoji:'🃏',grp:'遊戲王訂閱＋預購者',n:64,cap:`📦 遊戲王 LOCR 補貨到！
+錯過上一波的這次補齊了，數量有限🔥
+卡盒現貨供應，預購／訂閱到貨通知的客人優先 👉
+#遊戲王 #LOCR #玖零玩具`},
+ '哥吉拉公仔（新品）':{emoji:'🦖',grp:'公仔分群',n:92,cap:`🦖 哥吉拉公仔新品上架！
+細節滿分、底座造型超帥，擺一隻氣勢全開💥
+門市現貨，數量不多 👉 私訊預留
+#哥吉拉 #公仔 #玖零玩具`},
+};
+document.getElementById('amGo').addEventListener('click',()=>{
+  const d=amData[document.getElementById('amSel').value];
+  document.getElementById('amHint').style.display='none';
+  const out=document.getElementById('amOut');out.style.display='block';
+  out.innerHTML=
+   '<h3 class="mini">📷 Instagram 貼文（自動生成）</h3>'+
+   '<div class="igpost"><div class="ih"><div class="av"></div>玖零玩具 90toystore</div>'+
+   '<div class="pic">'+d.emoji+'</div><div class="cap">'+d.cap+'</div></div>'+
+   '<h3 class="mini">💬 LINE 推播（自動生成）</h3>'+
+   '<div class="msg in" style="max-width:100%">'+d.cap+'</div>'+
+   '<div class="hint">推播對象：'+d.grp+' · '+d.n+' 人 · 排程今晚 20:00　／　FB 同步發佈</div>';
+});
+
+// ---- 會員架構切換 ----
+const memArchData={
+ solo:['架構：獨立會員系統','ok','資料自己存（自家資料庫），不依賴 Cyberbiz。',
+   ['<b>優點：</b>欄位自由（標籤／偏好／點數規則自訂）、串 LINE 最直接、不被 POS 綁住',
+    '<b>缺點：</b>消費紀錄要自己從 Cyberbiz 同步、會員需重新累積',
+    '<b>適合：</b>想做分群推播、點數玩法、LINE 綁定']],
+ cb:['架構：串接 Cyberbiz','warn','直接讀 Cyberbiz 既有會員與消費資料。',
+   ['<b>優點：</b>會員／消費現成、店員結帳流程不變、單一真相',
+    '<b>缺點：</b>受 Cyberbiz 欄位與 API 限制、彈性較低（標籤／點數玩法受限）',
+    '<b>適合：</b>想最快上線、沿用現有會員基礎']],
+ hybrid:['架構：混合（建議）','ok','以 Cyberbiz 為「消費真相」，另存一層會員標籤／點數／LINE 綁定在自家資料庫。',
+   ['<b>優點：</b>消費資料不重做 ＋ 玩法自由，兩邊各取所長',
+    '<b>缺點：</b>要做一條同步（Cyberbiz → 自家），開發稍多',
+    '<b>適合：</b>長期主力做法，先上線再逐步擴充玩法']],
+};
+function renderMem(m){const d=memArchData[m];
+  document.getElementById('memArchTitle').textContent=d[0];
+  document.getElementById('memArch').innerHTML='<div class="sugg '+d[1]+'">'+d[2]+'<ul><li>'+d[3].join('</li><li>')+'</li></ul></div>';}
+renderMem('solo');
+document.querySelectorAll('#memToggle button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#memToggle button').forEach(x=>x.classList.remove('on'));b.classList.add('on');renderMem(b.dataset.m);}));
+
+// ---- 角色權限分層 ----
+const roleInfo={1:['美佳','黃美佳・員工'],2:['小七','郭苡祈・店長'],3:['Ann','annei・負責人']};
+function applyRole(lvl){
+  document.querySelectorAll('[data-min]').forEach(el=>{el.style.display=(lvl>=+el.dataset.min)?'':'none';});
+  const i=roleInfo[lvl];document.getElementById('whoAv').textContent=i[0];document.getElementById('whoName').textContent=i[1];
+  document.querySelectorAll('#roleSw button').forEach(b=>b.classList.toggle('on',+b.dataset.r===lvl));
+  const act=document.querySelector('#nav a.active');
+  if(act&&act.dataset.min&&lvl<+act.dataset.min)navTo('home');
+}
+document.querySelectorAll('#roleSw button').forEach(b=>b.addEventListener('click',()=>applyRole(+b.dataset.r)));
+
+// ---- 群組 AI 助手 ----
+document.getElementById('gbParse').addEventListener('click',function(){
+  this.disabled=true;this.style.opacity=.5;this.textContent='✅ 已解析並加入新貨雷達';
+  const out=document.getElementById('gbParseOut');out.style.display='block';
+  out.innerHTML='<h3 class="mini">🤖 解析結果（已自動標籤）</h3>'+
+   '<table><thead><tr><th>商品</th><th>數量</th><th>價格</th><th>到貨</th><th>標籤</th></tr></thead><tbody>'+
+   '<tr><td>獵人一番賞</td><td>1 箱</td><td>¥21,200</td><td>7/1</td><td><span class="badge b-amber">一番賞</span></td></tr>'+
+   '<tr><td>遊戲王 LOCR</td><td>2 箱</td><td>¥18,000</td><td>現貨</td><td><span class="badge b-blue">卡牌</span></td></tr>'+
+   '<tr><td>海賊王一番賞</td><td>預訂</td><td>¥20,800</td><td>7/10</td><td><span class="badge b-amber">一番賞</span></td></tr>'+
+   '</tbody></table><div class="hint">→ 已送進右側「今日新貨雷達」，勾選即可叫貨。</div>';
+});
+document.getElementById('gbAll').addEventListener('change',function(){document.querySelectorAll('.gbck').forEach(c=>c.checked=this.checked);});
+document.getElementById('gbNotify').addEventListener('click',()=>{
+  const rows=[...document.querySelectorAll('#gbList tr')].filter(tr=>tr.querySelector('.gbck')&&tr.querySelector('.gbck').checked);
+  const items=rows.map(tr=>tr.children[1].textContent);
+  const out=document.getElementById('gbNotifyOut');out.style.display='block';
+  if(!items.length){out.innerHTML='<div class="hint">請先勾選要叫的貨。</div>';return;}
+  out.innerHTML='<div class="msg in" style="max-width:100%">📢 今日要叫的貨（'+items.length+' 項）<br>・'+items.join('<br>・')+'<br><br>請 @小七 確認數量後下單 🙏</div>'+
+   '<div class="hint">已推播到「工作群」；確認後一鍵轉成採購單（接採購模組）。</div>';
+});
+
+// charts
+const purple='#7c3aed',orange='#f97316',teal='#0d9488',pink='#ec4899';
+const months=['1月','2月','3月','4月','5月','6月'];
+function lineChart(id,rev,margin){new Chart(document.getElementById(id),{type:'line',
+  data:{labels:months,datasets:[
+    {label:'營收(萬)',data:rev,borderColor:purple,backgroundColor:'rgba(124,58,237,.10)',fill:true,tension:.35},
+    {label:'毛利(萬)',data:margin,borderColor:orange,backgroundColor:'transparent',tension:.35}]},
+  options:{plugins:{legend:{labels:{boxWidth:12,font:{size:11}}}},scales:{y:{ticks:{font:{size:10}}},x:{ticks:{font:{size:10}}}}}});}
+const charts={
+  home(){
+    lineChart('revChart',[39.2,41.0,43.5,44.8,44.9,48.6],[14.1,15.0,15.9,16.4,16.6,18.1]);
+    new Chart(document.getElementById('timeChart'),{type:'bar',
+      data:{labels:['財務','庫存','採購','顧客','行政'],datasets:[{label:'每月省下工時',data:[22,10,8,6,5],backgroundColor:[purple,teal,orange,'#16a34a',pink]}]},
+      options:{plugins:{legend:{display:false}},scales:{y:{ticks:{font:{size:10}}},x:{ticks:{font:{size:10}}}}}});
+  },
+  money(){lineChart('moneyChart',[39.2,41.0,43.5,44.8,44.9,48.6],[14.1,15.0,15.9,16.4,16.6,18.1]);},
+  inventory(){new Chart(document.getElementById('invChart'),{type:'doughnut',
+    data:{labels:['已對準','待調整','真缺件'],datasets:[{data:[282,119,4],backgroundColor:['#16a34a',orange,'#ef4444']}]},
+    options:{plugins:{legend:{display:false}},cutout:'62%'}});},
+  marketing(){new Chart(document.getElementById('mktChart'),{type:'bar',
+    data:{labels:['一番賞','卡牌','公仔','精品','其他'],datasets:[{label:'會員數',data:[96,78,54,48,42],backgroundColor:orange}]},
+    options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10}}},y:{ticks:{font:{size:10}}}}}});},
+  ichiban(){new Chart(document.getElementById('ikChart'),{type:'line',
+    data:{labels:['D1','D2','D3','D4','D5','今'],datasets:[
+      {label:'哥吉拉',data:[22,58,95,132,150,157],borderColor:pink,backgroundColor:'transparent',tension:.3},
+      {label:'獵人',data:[14,38,66,90,104,112],borderColor:purple,backgroundColor:'transparent',tension:.3},
+      {label:'回本線 100%',data:[100,100,100,100,100,100],borderColor:'#c9bbae',borderDash:[5,4],pointRadius:0}
+    ]},options:{plugins:{legend:{labels:{boxWidth:12,font:{size:11}}}},scales:{y:{ticks:{font:{size:10},callback:v=>v+'%'}},x:{ticks:{font:{size:10}}}}}});}
+};
+charts.home();drawn.home=1;
+recalc();
+applyRole(3);
+</script>
+</body>
+</html>
